@@ -375,6 +375,7 @@ main(int argc, char **argv) {
 	if (nlocks != nscreens)
 		return 1;
 
+	set_window_class(dpy, (*locks)->win);
 	/* everything is now blank. Wait for the correct password */
 	readpw(dpy, &rr, locks, nscreens, hash);
 
