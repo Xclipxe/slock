@@ -155,7 +155,25 @@ drawlogo(Display *dpy, struct lock *lock, int color)
 	XSetForeground(dpy, lock->gc, lock->colors[BACKGROUND]);
 	XFillRectangle(dpy, lock->drawable, lock->gc, 0, 0, lock->x, lock->y);
 	XSetForeground(dpy, lock->gc, lock->colors[color]);
-	XFillRectangles(dpy, lock->drawable, lock->gc, lock->rectangles, LENGTH(rectangles));
+#ifdef XINERAMA
+	XineramaScreenInfo *info;
+	int i, n;
+
+	if ((info = XineramaQueryScreens(dpy, &n))) {
+		for (i = 0; i < n; i++) {
+			lock->xoff = info[i].x_org;
+			lock->yoff = info[i].y_org;
+			lock->mw = info[i].width;
+			lock->mh = info[i].height;
+			resizerectangles(lock);
+			XFillRectangles(dpy, lock->drawable, lock->gc,
+			                lock->rectangles, LENGTH(rectangles));
+		}
+		XFree(info);
+	} else
+#endif
+		XFillRectangles(dpy, lock->drawable, lock->gc,
+		                lock->rectangles, LENGTH(rectangles));
 	XCopyArea(dpy, lock->drawable, lock->win, lock->gc, 0, 0, lock->x, lock->y, 0, 0);
 	XSync(dpy, False);
 }
