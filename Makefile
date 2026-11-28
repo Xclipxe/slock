@@ -21,6 +21,7 @@ slock: ${OBJ}
 
 clean:
 	rm -f slock ${OBJ} slock-${VERSION}.tar.gz
+	rm config.h 2> /dev/null
 
 dist: clean
 	mkdir -p slock-${VERSION}
